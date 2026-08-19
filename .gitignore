@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Build output
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Local env (keep .env.template committable)
+.env
+.env.*
+!.env.template
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# Agent / tooling config
+.reasonix
+reasonix.toml
