@@ -3,14 +3,8 @@ import { getGraphNodes, getGraphEdges, importGraph } from '../api/semantica'
 import { mapGraph } from '../api/adapter'
 import seedIntel from '../assets/seed-intel.json'
 
-// 情报域实体类型 -> 颜色 / 中文标签
-export const ENTITY_META = {
-  person: { label: '人员', color: '#ff4d4f' },
-  org: { label: '组织', color: '#409eff' },
-  facility: { label: '设施', color: '#67c23a' },
-  platform: { label: '平台', color: '#e6a23c' },
-  event: { label: '事件', color: '#b37feb' },
-}
+// 实体类型元数据抽到独立模块（避免与 adapter 形成循环依赖）
+export { ENTITY_META } from '../constants/entityMeta'
 
 // 示例数据：后端不可用时作为降级展示
 const SAMPLE_ENTITIES = [

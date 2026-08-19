@@ -1,5 +1,5 @@
 // 将 Semantica 图谱数据适配为前端 store 结构
-import { ENTITY_META } from '../store/intel'
+import { ENTITY_META } from '../constants/entityMeta'
 
 const KNOWN_TYPES = Object.keys(ENTITY_META)
 
