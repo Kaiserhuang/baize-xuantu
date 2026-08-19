@@ -1,0 +1,37 @@
+/* 各视图通用页面样式 */
+.page {
+  height: 100%;
+  padding: 18px 22px;
+  overflow-y: auto;
+}
+.page-head {
+  margin-bottom: 16px;
+}
+.page-head h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+.page-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--bx-sub);
+}
+.bx-card {
+  background: var(--bx-panel);
+  border: 1px solid var(--bx-border);
+  border-radius: 8px;
+  color: var(--bx-text);
+}
+.bx-card :deep(.el-card__header) {
+  border-bottom: 1px solid var(--bx-border);
+  font-weight: 600;
+  font-size: 14px;
+}
+.plan {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.9;
+  font-size: 13px;
+  color: var(--bx-sub);
+}

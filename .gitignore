@@ -12,10 +12,14 @@ build/
 out/
 *.tsbuildinfo
 
-# Local env (keep .env.template committable)
+# Local env (keep templates committable)
 .env
 .env.*
 !.env.template
+!.env.example
+
+# Vite temp cache
+vite.config.js.timestamp-*.mjs
 
 # Editor / OS
 .DS_Store

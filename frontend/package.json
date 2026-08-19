@@ -1,0 +1,25 @@
+{
+  "name": "baize-xuantu-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "白泽玄图 Baize Xuantu — 综合情报分析应用系统前端 (Vue3 + Vite + CesiumJS)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "cesium": "^1.119.0",
+    "element-plus": "^2.7.6",
+    "pinia": "^2.1.7",
+    "vue": "^3.4.31",
+    "vue-router": "^4.4.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.5",
+    "vite": "^5.3.3",
+    "vite-plugin-cesium": "^1.2.23"
+  }
+}

@@ -66,6 +66,20 @@
 |---|---|
 | `D:\workspace\semantica` | 上游引擎（Semantica 原仓库克隆，v0.6.5, MIT） |
 | `D:\workspace\baize-xuantu` | 本应用层（品牌、命名、前端工程与文档） |
+| `D:\workspace\baize-xuantu/frontend` | 前端工程（Vue 3 + Vite + CesiumJS，详见 `frontend/README.md`） |
+
+### 前端目录
+
+```
+frontend/
+├── vite.config.js          # /api、/mcp 代理到 Semantica 后端
+├── src/
+│   ├── App.vue             # 应用外壳（顶栏 + 侧栏 + 路由出口）
+│   ├── components/CesiumViewer.vue  # Cesium 态势图核心组件
+│   ├── store/intel.js      # 情报实体/关系状态
+│   └── views/              # 态势图/实体档案/关系网络/时序/研判/数据源/设置
+└── public/favicon.svg
+```
 
 ---
 

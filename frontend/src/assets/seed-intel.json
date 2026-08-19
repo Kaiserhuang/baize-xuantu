@@ -1,0 +1,23 @@
+{
+  "nodes": [
+    { "id": "org-001", "type": "org", "properties": { "name": "某国际组织", "lng": 116.40, "lat": 39.90, "confidence": 0.86, "src": "OSINT", "note": "总部位于东亚，多领域活动。" } },
+    { "id": "org-002", "type": "org", "properties": { "name": "某区域机构", "lng": -0.13, "lat": 51.50, "confidence": 0.70, "src": "OSINT", "note": "欧洲分支，负责协调。" } },
+    { "id": "person-001", "type": "person", "properties": { "name": "关键人员 A", "lng": 121.47, "lat": 31.23, "confidence": 0.74, "src": "HUMINT", "note": "决策核心人物。" } },
+    { "id": "person-002", "type": "person", "properties": { "name": "关键人员 B", "lng": 113.26, "lat": 23.13, "confidence": 0.61, "src": "OSINT", "note": "外围联络角色。" } },
+    { "id": "person-003", "type": "person", "properties": { "name": "联络人 C", "lng": 2.35, "lat": 48.85, "confidence": 0.58, "src": "HUMINT", "note": "欧洲侧联络人。" } },
+    { "id": "facility-001", "type": "facility", "properties": { "name": "设施 X", "lng": 104.07, "lat": 30.67, "confidence": 0.92, "src": "GEOINT", "note": "关键基础设施。" } },
+    { "id": "facility-002", "type": "facility", "properties": { "name": "关键设施 Z", "lng": 139.69, "lat": 35.68, "confidence": 0.78, "src": "GEOINT", "note": "远程供应节点。" } },
+    { "id": "platform-001", "type": "platform", "properties": { "name": "平台 Y", "lng": 114.30, "lat": 30.59, "confidence": 0.69, "src": "SIGINT", "note": "海上/空中作业平台。" } },
+    { "id": "event-001", "type": "event", "properties": { "name": "情报事件 E1", "lng": 118.78, "lat": 32.06, "confidence": 0.80, "src": "OSINT", "note": "突发态势事件。" } }
+  ],
+  "edges": [
+    { "source": "org-001", "target": "person-001", "type": "隶属", "weight": 1.0 },
+    { "source": "org-001", "target": "facility-001", "type": "控制", "weight": 1.0 },
+    { "source": "person-001", "target": "platform-001", "type": "指挥", "weight": 1.0 },
+    { "source": "person-002", "target": "org-001", "type": "关联", "weight": 0.8 },
+    { "source": "event-001", "target": "facility-001", "type": "涉及", "weight": 1.0 },
+    { "source": "org-002", "target": "org-001", "type": "协作", "weight": 0.9 },
+    { "source": "person-003", "target": "org-002", "type": "隶属", "weight": 1.0 },
+    { "source": "facility-002", "target": "org-001", "type": "供应", "weight": 0.7 }
+  ]
+}
