@@ -272,6 +272,13 @@ onMounted(async () => {
 
   viewer.cesiumWidget.creditContainer.style.display = 'none'
 
+  // 点击地图实体 -> 回写选中态（过滤发光底线/流动线等辅助实体），打通地图→联动
+  viewer.selectedEntityChanged.addEventListener((entity) => {
+    if (!entity || entity.id == null) return
+    const id = String(entity.id)
+    if (store.entities.some((e) => e.id === id)) store.select(id)
+  })
+
   syncEntities(store.visibleEntities)
   syncLinks(store.visibleLinks)
   // 数据版本变化 / 回放时刻变化 -> 增量刷新地图（asOf=null 时显示全量）

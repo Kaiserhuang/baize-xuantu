@@ -10,6 +10,8 @@ const props = defineProps({
   entities: { type: Array, default: () => [] },
   links: { type: Array, default: () => [] },
   meta: { type: Object, default: () => ({}) },
+  // 外部选中态（来自 store.selectedId）：变化时高亮该节点及其邻居、淡化其余
+  selectedId: { type: String, default: null },
 })
 const emit = defineEmits(['select'])
 
@@ -59,6 +61,42 @@ function buildEdges() {
 function refresh() {
   if (!graph) return
   graph.changeData({ nodes: buildNodes(), edges: buildEdges() })
+  // changeData 会重置状态，重放当前选中高亮
+  if (props.selectedId) applyHighlight(props.selectedId)
+}
+
+// 外部选中态高亮：点亮选中节点 + 其邻居，淡化其余节点/边
+function applyHighlight(id) {
+  if (!graph) return
+  const nb = new Set()
+  graph.getEdges().forEach((e) => {
+    const m = e.getModel()
+    if (m.source === id) nb.add(m.target)
+    if (m.target === id) nb.add(m.source)
+  })
+  graph.getNodes().forEach((n) => {
+    const m = n.getModel()
+    graph.setItemState(n, 'active', m.id === id)
+    graph.setItemState(n, 'inactive', !(m.id === id || nb.has(m.id)))
+  })
+  graph.getEdges().forEach((e) => {
+    const m = e.getModel()
+    const on = m.source === id || m.target === id
+    graph.setItemState(e, 'active', on)
+    graph.setItemState(e, 'inactive', !on)
+  })
+}
+
+function clearHighlight() {
+  if (!graph) return
+  graph.getNodes().forEach((n) => {
+    graph.setItemState(n, 'active', false)
+    graph.setItemState(n, 'inactive', false)
+  })
+  graph.getEdges().forEach((e) => {
+    graph.setItemState(e, 'active', false)
+    graph.setItemState(e, 'inactive', false)
+  })
 }
 
 function init() {
@@ -125,6 +163,12 @@ watch(
   () => [props.entities, props.links],
   () => refresh(),
   { deep: true }
+)
+
+// 外部选中态 -> 高亮联动
+watch(
+  () => props.selectedId,
+  (id) => (id ? applyHighlight(id) : clearHighlight())
 )
 
 onBeforeUnmount(() => {
