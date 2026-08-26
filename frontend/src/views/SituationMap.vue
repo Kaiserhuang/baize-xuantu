@@ -59,6 +59,9 @@
             <span class="dot" :style="{ background: ENTITY_META[e.type].color }"></span>
             <span class="e-name">{{ e.name }}</span>
             <span class="e-conf">置信 {{ Math.round(e.confidence * 100) }}%</span>
+            <button class="e-go" title="查看档案" @click.stop="goProfile(e.id)">
+              <el-icon><Postcard /></el-icon>
+            </button>
           </div>
         </div>
       </el-card>
@@ -68,10 +71,13 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
+import { Postcard } from '@element-plus/icons-vue'
 import CesiumViewer from '../components/CesiumViewer.vue'
 import { useIntelStore, ENTITY_META } from '../store/intel'
 
 const store = useIntelStore()
+const router = useRouter()
 const viewerRef = ref(null)
 
 const syncText = computed(() =>
@@ -83,6 +89,10 @@ const syncText = computed(() =>
 function onSelect(id) {
   store.select(id)
   viewerRef.value?.flyToEntity(id)
+}
+function goProfile(id) {
+  store.select(id)
+  router.push('/entities?id=' + id)
 }
 
 onMounted(() => store.startLiveSync())
@@ -251,5 +261,21 @@ onBeforeUnmount(() => store.stopLiveSync())
 .e-conf {
   font-size: 11px;
   color: var(--bx-sub);
+}
+.e-go {
+  flex: none;
+  background: transparent;
+  border: none;
+  color: var(--bx-sub);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 4px;
+  transition: color 0.15s, background 0.15s;
+}
+.e-go:hover {
+  color: var(--bx-accent);
+  background: rgba(34, 211, 238, 0.12);
 }
 </style>

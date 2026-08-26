@@ -272,14 +272,14 @@ onMounted(async () => {
 
   viewer.cesiumWidget.creditContainer.style.display = 'none'
 
-  syncEntities(store.entities)
-  syncLinks(store.links)
-  // 数据版本变化 -> 增量刷新地图
+  syncEntities(store.visibleEntities)
+  syncLinks(store.visibleLinks)
+  // 数据版本变化 / 回放时刻变化 -> 增量刷新地图（asOf=null 时显示全量）
   watch(
-    () => store.revision,
+    () => [store.revision, store.asOf],
     () => {
-      syncEntities(store.entities)
-      syncLinks(store.links)
+      syncEntities(store.visibleEntities)
+      syncLinks(store.visibleLinks)
     }
   )
 

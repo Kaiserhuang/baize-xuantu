@@ -16,6 +16,7 @@ function toEntity(node) {
   const lat = num(p.lat ?? p.latitude)
   const name = p.name || p.label || node.content || node.id
   const type = KNOWN_TYPES.includes(node.type) ? node.type : 'event'
+  const nowIso = new Date().toISOString()
   return {
     id: String(node.id),
     name: String(name),
@@ -25,15 +26,22 @@ function toEntity(node) {
     height: num(p.height) ?? 0,
     confidence: num(p.confidence) ?? 0.7,
     src: p.src || p.source || 'Semantica',
+    // 双时态时间字段（后端缺失时给合理默认，避免回放过滤出错）
+    validFrom: p.validFrom || nowIso,
+    validTo: p.validTo || null,
+    txnAt: p.txnAt || nowIso,
   }
 }
 
 // Semantica 边 -> 前端关系
 function toLink(edge) {
+  const nowIso = new Date().toISOString()
   return {
     source: String(edge.source || edge.source_id),
     target: String(edge.target || edge.target_id),
     relation: edge.type || 'related',
+    validFrom: edge.validFrom || nowIso,
+    txnAt: edge.txnAt || nowIso,
   }
 }
 
