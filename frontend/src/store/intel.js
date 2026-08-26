@@ -6,6 +6,9 @@ import seedIntel from '../assets/seed-intel.json'
 // 实体类型元数据抽到独立模块（避免与 adapter 形成循环依赖）
 export { ENTITY_META } from '../constants/entityMeta'
 
+// 实时同步计时器（置于模块作用域，避免挂在 Pinia 响应式状态上）
+let _liveTimer = null
+
 // 示例数据：后端不可用时作为降级展示
 const SAMPLE_ENTITIES = [
   { id: 'org-001', name: '某国际组织', type: 'org', lng: 116.4, lat: 39.9, height: 0, confidence: 0.86, src: 'OSINT' },
@@ -34,6 +37,10 @@ export const useIntelStore = defineStore('intel', {
     loading: false,
     lastError: null,
     dataSource: 'sample', // 'sample' | 'api'
+    // 实时同步状态
+    live: false, // 实时同步开关
+    lastSyncAt: null, // 最后同步时间（Date）
+    revision: 0, // 数据版本号，驱动地图增量刷新
   }),
   getters: {
     countsByType: (s) => {
@@ -52,9 +59,11 @@ export const useIntelStore = defineStore('intel', {
     },
     setEntities(list) {
       this.entities = list
+      this.revision++
     },
     setLinks(list) {
       this.links = list
+      this.revision++
     },
     // 从 Semantica 后端拉取图谱并刷新 store（失败则保留示例数据）
     async loadFromApi() {
@@ -72,6 +81,7 @@ export const useIntelStore = defineStore('intel', {
           this.entities = entities
           this.links = links
         }
+        this.revision++
       } catch (e) {
         this.apiConnected = false
         this.dataSource = 'sample'
@@ -92,6 +102,59 @@ export const useIntelStore = defineStore('intel', {
       } finally {
         this.loading = false
       }
+    },
+    // —— 实时同步（双模式）——
+    // 后端在线则轮询 /api 拉取真实数据；离线则降级为模拟实时动效
+    startLiveSync(intervalMs = 4000) {
+      this.stopLiveSync()
+      this.live = true
+      _liveTimer = setInterval(() => {
+        if (this.dataSource === 'api' && this.apiConnected) {
+          this.loadFromApi()
+            .catch(() => {})
+            .finally(() => {
+              this.lastSyncAt = new Date()
+            })
+        } else {
+          this._simulateTick()
+          this.lastSyncAt = new Date()
+        }
+      }, intervalMs)
+    },
+    stopLiveSync() {
+      if (_liveTimer) clearInterval(_liveTimer)
+      _liveTimer = null
+      this.live = false
+    },
+    // 模拟实时：置信度小幅波动 + 偶发新事件，让态势图持续"活着"
+    _simulateTick() {
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+      this.entities = this.entities.map((e) => ({
+        ...e,
+        confidence: clamp(e.confidence + (Math.random() - 0.5) * 0.04, 0.3, 0.99),
+      }))
+      if (Math.random() < 0.4 && this.entities.length) {
+        const base = this.entities[Math.floor(Math.random() * this.entities.length)]
+        const ne = {
+          id: 'event-live-' + Date.now(),
+          name: '实时事件 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }),
+          type: 'event',
+          lng: base.lng + (Math.random() - 0.5) * 4,
+          lat: base.lat + (Math.random() - 0.5) * 4,
+          height: 0,
+          confidence: 0.7,
+          src: 'LIVE',
+        }
+        let next = [...this.entities, ne]
+        // 控制总量，移除最早的模拟事件
+        const liveCount = next.filter((e) => e.id.startsWith('event-live-')).length
+        if (liveCount > 8) {
+          const firstLive = next.findIndex((e) => e.id.startsWith('event-live-'))
+          next.splice(firstLive, 1)
+        }
+        this.entities = next
+      }
+      this.revision++
     },
   },
 })

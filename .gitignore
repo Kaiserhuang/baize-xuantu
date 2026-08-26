@@ -8,6 +8,8 @@ env/
 
 # Build output
 dist/
+dist_bak_*/
+dist_old_bak/
 build/
 out/
 *.tsbuildinfo

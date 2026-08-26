@@ -2,6 +2,18 @@
   <div class="situation">
     <div class="map-wrap">
       <CesiumViewer ref="viewerRef" />
+      <div class="live-bar">
+        <span class="live-dot" :class="{ on: store.live }"></span>
+        <span class="live-text">
+          {{ store.live ? '实时同步中' : '已暂停' }}
+          <template v-if="store.lastSyncAt">
+            · 最后更新 {{ syncText }}
+          </template>
+        </span>
+        <span class="live-src" :class="store.dataSource">
+          {{ store.dataSource === 'api' ? '数据源：后端 /api' : '数据源：模拟实时' }}
+        </span>
+      </div>
     </div>
 
     <aside class="side">
@@ -55,17 +67,26 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import CesiumViewer from '../components/CesiumViewer.vue'
 import { useIntelStore, ENTITY_META } from '../store/intel'
 
 const store = useIntelStore()
 const viewerRef = ref(null)
 
+const syncText = computed(() =>
+  store.lastSyncAt
+    ? store.lastSyncAt.toLocaleTimeString('zh-CN', { hour12: false })
+    : '—'
+)
+
 function onSelect(id) {
   store.select(id)
   viewerRef.value?.flyToEntity(id)
 }
+
+onMounted(() => store.startLiveSync())
+onBeforeUnmount(() => store.stopLiveSync())
 </script>
 
 <style scoped>
@@ -78,6 +99,55 @@ function onSelect(id) {
   flex: 1;
   min-width: 0;
   position: relative;
+}
+.live-bar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: rgba(11, 16, 32, 0.72);
+  border: 1px solid var(--bx-border);
+  border-radius: 20px;
+  backdrop-filter: blur(6px);
+  font-size: 12px;
+  color: var(--bx-sub);
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #64748b;
+  flex: none;
+}
+.live-dot.on {
+  background: #22d3ee;
+  box-shadow: 0 0 8px #22d3ee;
+  animation: livePulse 1.4s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.live-text {
+  color: var(--bx-text);
+  white-space: nowrap;
+}
+.live-src {
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.live-src.api {
+  background: rgba(34, 211, 238, 0.16);
+  color: #22d3ee;
+}
+.live-src.sample {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
 }
 .side {
   width: 300px;
