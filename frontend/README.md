@@ -28,9 +28,11 @@ frontend/
     ├── store/intel.js      # 情报实体/关系状态（挂载时从 /api 拉取，失败时回退示例数据）
     ├── api/semantica.js     # 后端 REST 客户端（health/nodes/edges/stats/import）
     ├── api/adapter.js       # 后端 Graph 模型 -> 前端态势模型映射
-    └── assets/seed-intel.json # 示例情报（节点+边，供 /api/import 灌库）
+    ├── utils/bitemporalSeed.js # 导入前给示例情报打双时态时间戳（valid_from/valid_until/txn_at）
+    ├── assets/seed-intel.json # 示例情报（节点+边，供 /api/import 灌库）
     ├── components/
-    │   └── CesiumViewer.vue   # Cesium 态势图核心组件
+    │   ├── CesiumViewer.vue   # Cesium 态势图核心组件
+    │   └── RelationGraphCanvas.vue # G6 关系网络画布
     ├── views/
     │   ├── SituationMap.vue   # 态势图（含实体清单侧栏）
     │   ├── EntityProfile.vue  # 实体档案
@@ -100,10 +102,11 @@ npm run dev   # http://localhost:5173
 - [x] Cesium 态势图核心组件（暗色底图 + 实体/关系渲染 + 飞行定位）
 - [x] `/api` 数据管线打通（health/nodes/edges/stats/import 客户端 + 适配器 + store 接入）
 - [x] 数据源页：连接状态、导入示例情报、刷新
-- [ ] 实体档案详情对接
-- [ ] 关系图可视化（G6 / Cytoscape / ECharts）
-- [ ] 时序轴与双时态回放
-- [ ] 研判工作台联调
+- [x] 实体档案详情对接（关联实体 + 双时态字段展示）
+- [x] 关系图可视化（@antv/g6 力导向图）
+- [x] 时序轴与双时态回放（valid/txn 双轨 + 盲区计算）
+- [x] 研判工作台联调（与态势图/档案/关系图全局联动）
+- [x] 双时态字段适配后端蛇形命名（valid_from / valid_until / txn_at）
 - [ ] RBAC / 密级 / 审计
 
 > Powered by Semantica

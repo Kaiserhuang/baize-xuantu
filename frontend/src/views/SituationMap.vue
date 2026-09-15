@@ -48,13 +48,15 @@
 
       <el-card class="side-card entity-card" shadow="never">
         <template #header><span class="card-title">实体清单</span></template>
-        <div class="entity-list">
+        <div class="entity-list" ref="listRef">
           <div
             v-for="e in store.entities"
             :key="e.id"
             class="entity-item"
-            :class="{ active: e.id === store.selectedId }"
+            :class="{ active: e.id === store.selectedId, hovered: e.id === store.hoveredId }"
             @click="onSelect(e.id)"
+            @mouseenter="store.setHover(e.id)"
+            @mouseleave="store.setHover(null)"
           >
             <span class="dot" :style="{ background: ENTITY_META[e.type].color }"></span>
             <span class="e-name">{{ e.name }}</span>
@@ -70,7 +72,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { Postcard } from '@element-plus/icons-vue'
 import CesiumViewer from '../components/CesiumViewer.vue'
@@ -79,6 +81,7 @@ import { useIntelStore, ENTITY_META } from '../store/intel'
 const store = useIntelStore()
 const router = useRouter()
 const viewerRef = ref(null)
+const listRef = ref(null)
 
 const syncText = computed(() =>
   store.lastSyncAt
@@ -95,8 +98,23 @@ function goProfile(id) {
   router.push('/entities?id=' + id)
 }
 
+// 选中态变化（无论来自清单还是地图点击）-> 清单自动滚动到该项，保持两侧可见一致
+watch(
+  () => store.selectedId,
+  (id) => {
+    if (!id) return
+    nextTick(() => {
+      const el = listRef.value && listRef.value.querySelector('.entity-item.active')
+      if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    })
+  }
+)
+
 onMounted(() => store.startLiveSync())
-onBeforeUnmount(() => store.stopLiveSync())
+onBeforeUnmount(() => {
+  store.setHover(null)
+  store.stopLiveSync()
+})
 </script>
 
 <style scoped>
@@ -252,8 +270,12 @@ onBeforeUnmount(() => store.stopLiveSync())
 .entity-item:hover {
   background: rgba(34, 211, 238, 0.08);
 }
+.entity-item.hovered {
+  background: rgba(34, 211, 238, 0.1);
+}
 .entity-item.active {
   background: rgba(34, 211, 238, 0.16);
+  box-shadow: inset 2px 0 0 var(--bx-accent);
 }
 .e-name {
   flex: 1;

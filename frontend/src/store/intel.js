@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { getGraphNodes, getGraphEdges, importGraph } from '../api/semantica'
 import { mapGraph } from '../api/adapter'
-import seedIntel from '../assets/seed-intel.json'
+import { buildSeedPayload } from '../utils/bitemporalSeed'
 
 // 实体类型元数据抽到独立模块（避免与 adapter 形成循环依赖）
 export { ENTITY_META } from '../constants/entityMeta'
@@ -58,6 +58,8 @@ export const useIntelStore = defineStore('intel', {
     entities: SAMPLE_ENTITIES,
     links: SAMPLE_LINKS,
     selectedId: null,
+    // 悬停态（清单 hover / 地图 hover 共用，用于轻量高亮，不触发飞行）
+    hoveredId: null,
     // 数据源状态
     apiConnected: false,
     loading: false,
@@ -112,17 +114,22 @@ export const useIntelStore = defineStore('intel', {
           visibleIds.has(l.target)
       )
     },
-    // 双时态计数：valid=截至 asOf 真实存在；txn=截至 asOf 已入库；gap=真实存在但未知
+    // 双时态计数：valid=截至 asOf 真实存在；txn=截至 asOf 已入库；
+    // gap=真实存在但尚未入库的实体数（与 blindZoneEntities 同口径，不会为负）
     asOfCounts: (s) => {
       if (!s.asOf) return { valid: s.entities.length, txn: s.entities.length, gap: 0 }
       const t = new Date(s.asOf).getTime()
       let valid = 0
       let txn = 0
+      let gap = 0
       s.entities.forEach((e) => {
-        if (isEntityValidAt(e, t)) valid++
-        if (isEntityRecordedAt(e, t)) txn++
+        const v = isEntityValidAt(e, t)
+        const r = isEntityRecordedAt(e, t)
+        if (v) valid++
+        if (r) txn++
+        if (v && !r) gap++
       })
-      return { valid, txn, gap: valid - txn }
+      return { valid, txn, gap }
     },
     // 双时态盲区：截至 asOf 真实存在但尚未被记录的实体（validFrom < txnAt 且尚未入库）
     blindZoneEntities: (s) => {
@@ -165,6 +172,9 @@ export const useIntelStore = defineStore('intel', {
     select(id) {
       this.selectedId = id
     },
+    setHover(id) {
+      this.hoveredId = id
+    },
     setEntities(list) {
       this.entities = list
       this.revision++
@@ -203,7 +213,8 @@ export const useIntelStore = defineStore('intel', {
       this.loading = true
       this.lastError = null
       try {
-        await importGraph(seedIntel)
+        // 打上双时态时间戳后再灌库，否则后端 valid_from/valid_until 全为 null，时序回放失效
+        await importGraph(buildSeedPayload())
         await this.loadFromApi()
       } catch (e) {
         this.lastError = e.message || String(e)
